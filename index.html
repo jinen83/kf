@@ -1,0 +1,523 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="slides-format" content="viewport">
+    <title>DronaHQ × Korn Ferry — Assessment Center Partnership</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <style type="text/tailwindcss">
+        @theme {
+            --color-bg: #0a1628;
+            --color-bg-deep: #060e1a;
+            --color-surface: #112038;
+            --color-text: #f0f6ff;
+            --color-text-secondary: #b8ccdd;
+            --color-text-muted: #7a9ab0;
+            --color-accent-1: #00634f;
+            --color-accent-2: #00adbb;
+            --color-accent-3: #c3d500;
+            --color-glass-bg: rgba(255,255,255,0.05);
+            --color-glass-border: rgba(255,255,255,0.08);
+            --color-vignette: rgba(0,0,0,0.45);
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'DM Sans', sans-serif;
+        }
+    </style>
+
+    <style>
+        :root {
+            --color-bg: #0a1628;
+            --color-text: #f0f6ff;
+            --glow-color-rgb: 0,173,187;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { background: var(--color-bg); margin: 0; }
+        body { font-family: 'DM Sans', sans-serif; color: var(--color-text); overflow: hidden; height: 100vh; width: 100vw; }
+        .deck { width: 100vw; height: 100vh; position: relative; }
+        .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--color-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: scale(0.95); transition: opacity 0.7s ease, transform 0.7s ease; pointer-events: none; overflow: hidden; }
+        .slide.active { opacity: 1; transform: scale(1); pointer-events: all; }
+        .slide > .content { position: relative; z-index: 2; width: 100%; max-width: 1100px; padding: clamp(1.5rem, 4vw, 3.5rem); }
+        .nav-controls { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; z-index: 100; background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); padding: 8px 20px; border-radius: 40px; border: 1px solid rgba(255,255,255,0.08); }
+        .nav-btn { width: 36px; height: 36px; border: none; background: rgba(255,255,255,0.06); color: #00adbb; border-radius: 50%; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.3s; }
+        .nav-btn:hover { background: rgba(0,173,187,0.2); }
+        .slide-dots { display: flex; gap: 7px; }
+        .slide-dots .dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.15); cursor: pointer; transition: background 0.3s, transform 0.3s; }
+        .slide-dots .dot.active { background: #00adbb; transform: scale(1.35); }
+        .slide-counter { font-size: 0.75rem; color: #7a9ab0; min-width: 38px; text-align: center; }
+        .reveal { opacity: 0; transform: translateY(20px); }
+
+        .text-glow { text-shadow: 0 0 20px rgba(0,173,187,0.5), 0 0 40px rgba(0,173,187,0.2); }
+        .stat-glow { text-shadow: 0 0 30px rgba(0,195,150,0.6), 0 0 60px rgba(0,195,150,0.25); }
+        @keyframes glow-pulse {
+            0%, 100% { text-shadow: 0 0 20px rgba(0,173,187,0.5); }
+            50% { text-shadow: 0 0 30px rgba(0,173,187,0.9), 0 0 60px rgba(0,173,187,0.4); }
+        }
+        .glow-pulse { animation: glow-pulse 3s ease-in-out infinite; }
+        @keyframes float-slow {
+            0% { transform: translate(0,0) scale(1); }
+            25% { transform: translate(60px,-50px) scale(1.12); }
+            50% { transform: translate(-40px,40px) scale(0.9); }
+            75% { transform: translate(50px,20px) scale(1.08); }
+            100% { transform: translate(0,0) scale(1); }
+        }
+        @keyframes float-drift {
+            0% { transform: translate(0,0) scale(1) rotate(0deg); }
+            33% { transform: translate(-50px,-60px) scale(1.15) rotate(3deg); }
+            66% { transform: translate(40px,30px) scale(0.88) rotate(-2deg); }
+            100% { transform: translate(0,0) scale(1) rotate(0deg); }
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+        .gradient-mesh { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(80px); animation: float-slow 10s ease-in-out infinite; }
+        .blob:nth-child(2) { animation: float-drift 14s ease-in-out infinite; }
+        .blob:nth-child(3) { animation: float-slow 18s ease-in-out infinite reverse; }
+        .slide::before {
+            content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+            background-repeat: repeat; background-size: 256px 256px; opacity: 0.03; mix-blend-mode: overlay;
+        }
+        .slide::after {
+            content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.45) 100%);
+        }
+        .glass-card { background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 1.5rem; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .glass-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,173,187,0.15); }
+        .accent-border { border-left: 3px solid #00adbb; padding-left: 1.2rem; }
+        .accent-border-green { border-left: 3px solid #00634f; padding-left: 1.2rem; }
+        .tag-pill { display: inline-block; background: rgba(0,173,187,0.15); border: 1px solid rgba(0,173,187,0.3); color: #00adbb; border-radius: 20px; padding: 3px 14px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+        .kf-pill { display: inline-block; background: rgba(0,99,79,0.2); border: 1px solid rgba(0,99,79,0.4); color: #00c88a; border-radius: 20px; padding: 3px 14px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+        .section-label { font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: #7a9ab0; margin-bottom: 0.5rem; font-weight: 600; }
+        .divider-line { height: 1px; background: linear-gradient(to right, transparent, rgba(0,173,187,0.4), transparent); margin: 1.2rem 0; }
+        .logo-bar { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+        .logo-sep { width: 1px; height: 32px; background: rgba(255,255,255,0.2); }
+
+        /* Price table */
+        .price-table { width: 100%; border-collapse: collapse; }
+        .price-table th { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: #7a9ab0; font-weight: 600; padding: 0.5rem 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; }
+        .price-table td { padding: 0.65rem 0.8rem; font-size: 0.88rem; border-bottom: 1px solid rgba(255,255,255,0.05); color: #b8ccdd; }
+        .price-table td.amt { font-weight: 700; color: #f0f6ff; font-variant-numeric: tabular-nums; }
+        .price-table tr.total-row td { border-top: 1px solid rgba(0,173,187,0.3); color: #f0f6ff; font-weight: 700; background: rgba(0,173,187,0.06); }
+        .price-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="mouse-spotlight" style="position:fixed;inset:0;z-index:99;pointer-events:none;"></div>
+
+<div class="deck">
+
+<!-- ═══════════════════════════════════
+     SLIDE 1: TITLE — Tech Partner
+     ═══════════════════════════════════ -->
+<div class="slide slide-1 active" data-slide="1">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:520px;height:520px;top:-120px;right:-100px;background:#00634f;opacity:0.14;"></div>
+        <div class="blob" style="width:320px;height:320px;bottom:-90px;left:-60px;background:#00adbb;opacity:0.12;"></div>
+        <div class="blob" style="width:220px;height:220px;top:45%;left:12%;background:#c3d500;opacity:0.07;"></div>
+    </div>
+    <canvas class="particle-canvas" style="position:absolute;inset:0;z-index:1;"></canvas>
+    <div class="content text-center">
+        <!-- Logo bar -->
+        <div class="logo-bar justify-center reveal">
+            <img src="https://www.dronahq.com/wp-content/uploads/2023/02/logoWhite.png" alt="DronaHQ" style="height:36px;object-fit:contain;filter:brightness(1.1);">
+            <div class="logo-sep"></div>
+            <span style="color:#7a9ab0;font-size:0.85rem;font-weight:500;letter-spacing:0.06em;">× KORN FERRY</span>
+        </div>
+        <h1 class="font-display font-black tracking-tight mb-3 reveal" style="font-size:clamp(2.2rem,5.5vw,4.5rem);background:linear-gradient(135deg,#00c88a,#00adbb,#c3d500);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1;">Your Technology Partner<br>for Apps &amp; Agents</h1>
+        <p class="reveal" style="font-size:clamp(0.85rem,1.4vw,1.1rem);color:#7a9ab0;letter-spacing:0.12em;text-transform:uppercase;font-weight:500;margin-bottom:2rem;">Enabling Assessment Centers at Scale · Confidential Proposal · 2025</p>
+        <div class="reveal" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+            <span class="tag-pill">Fast-Code Platform</span>
+            <span class="tag-pill">Custom AI Agents</span>
+            <span class="kf-pill">Global AC Enablement</span>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 2: EXECUTIVE SUMMARY
+     ═══════════════════════════════════ -->
+<div class="slide slide-2" data-slide="2">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:380px;height:380px;top:-80px;right:-80px;background:#00634f;opacity:0.09;"></div>
+        <div class="blob" style="width:260px;height:260px;bottom:-60px;left:-40px;background:#00adbb;opacity:0.07;"></div>
+    </div>
+    <div class="content">
+        <div class="reveal">
+            <div class="section-label">Executive Summary</div>
+            <h2 class="font-display font-bold mb-4" style="font-size:clamp(1.8rem,4vw,2.8rem);background:linear-gradient(135deg,#00c88a,#00adbb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Partnering to Transform<br>Assessment Centers</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:0.5rem;">
+            <div class="glass-card reveal">
+                <div style="font-size:1.5rem;margin-bottom:0.6rem;">🌐</div>
+                <h4 style="font-weight:700;color:#f0f6ff;margin-bottom:0.4rem;font-size:0.95rem;">Korn Ferry's Scale</h4>
+                <p style="font-size:0.82rem;color:#b8ccdd;line-height:1.6;">A <strong style="color:#f0f6ff;">global leader</strong> in leadership &amp; talent consulting, Korn Ferry runs assessment centers (ACs) for large public &amp; private sector clients across 50+ countries. Tech is recognized as a key enabler to deliver interventions faster, cheaper, and at greater scale.</p>
+            </div>
+            <div class="glass-card reveal">
+                <div style="font-size:1.5rem;margin-bottom:0.6rem;">⚡</div>
+                <h4 style="font-weight:700;color:#f0f6ff;margin-bottom:0.4rem;font-size:0.95rem;">The DronaHQ Advantage</h4>
+                <p style="font-size:0.82rem;color:#b8ccdd;line-height:1.6;">DronaHQ's <strong style="color:#f0f6ff;">fast-code low-code platform</strong> enables rapid development of custom assessment applications — cutting build time by up to 70%. One configurable AC platform, deployed across <em>all</em> KF clients with minimal incremental effort.</p>
+            </div>
+            <div class="glass-card reveal">
+                <div style="font-size:1.5rem;margin-bottom:0.6rem;">🎯</div>
+                <h4 style="font-weight:700;color:#f0f6ff;margin-bottom:0.4rem;font-size:0.95rem;">The Proposal</h4>
+                <p style="font-size:0.82rem;color:#b8ccdd;line-height:1.6;">DronaHQ proposes to partner with Korn Ferry to <strong style="color:#f0f6ff;">build a flagship Assessment Center platform</strong> — custom-branded, fully configurable, and ready to run for all KF customers — at a shared investment model starting with a focused pilot.</p>
+            </div>
+            <div class="glass-card reveal">
+                <div style="font-size:1.5rem;margin-bottom:0.6rem;">📈</div>
+                <h4 style="font-weight:700;color:#f0f6ff;margin-bottom:0.4rem;font-size:0.95rem;">The Outcome</h4>
+                <p style="font-size:0.82rem;color:#b8ccdd;line-height:1.6;">Korn Ferry gains the ability to <strong style="color:#f0f6ff;">run custom ACs at scale</strong> — faster time-to-deploy, lower per-assessment cost, and a differentiated tech-powered offering that no competitor can replicate without comparable investment.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 3: SOW — ASSESSMENT CENTER
+     ═══════════════════════════════════ -->
+<div class="slide slide-3" data-slide="3">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:350px;height:350px;top:-70px;left:-60px;background:#00adbb;opacity:0.09;"></div>
+        <div class="blob" style="width:280px;height:280px;bottom:-50px;right:-50px;background:#00634f;opacity:0.08;"></div>
+    </div>
+    <canvas class="particle-canvas-ambient" style="position:absolute;inset:0;z-index:1;"></canvas>
+    <div class="content">
+        <div class="reveal">
+            <div class="section-label">Statement of Work</div>
+            <h2 class="font-display font-bold mb-5" style="font-size:clamp(1.7rem,3.8vw,2.6rem);color:#f0f6ff;">Assessment Center Platform — <span style="background:linear-gradient(135deg,#00c88a,#00adbb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Scope of Delivery</span></h2>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
+            <div class="glass-card reveal">
+                <div class="tag-pill" style="margin-bottom:0.8rem;">Phase 0</div>
+                <h4 style="font-weight:700;font-size:0.9rem;margin-bottom:0.5rem;color:#f0f6ff;">Discovery &amp; Pilot Setup</h4>
+                <ul style="font-size:0.78rem;color:#b8ccdd;line-height:1.7;padding-left:1rem;margin:0;">
+                    <li>Requirements workshop with KF team</li>
+                    <li>AC module design &amp; prototyping</li>
+                    <li>Platform initialization &amp; configuration</li>
+                    <li>User acceptance testing (pilot cohort)</li>
+                </ul>
+            </div>
+            <div class="glass-card reveal">
+                <div class="kf-pill" style="margin-bottom:0.8rem;">Phase 1</div>
+                <h4 style="font-weight:700;font-size:0.9rem;margin-bottom:0.5rem;color:#f0f6ff;">Pilot Rollout — 1,500 Users</h4>
+                <ul style="font-size:0.78rem;color:#b8ccdd;line-height:1.7;padding-left:1rem;margin:0;">
+                    <li>Full AC platform deployment</li>
+                    <li>Assessor &amp; candidate portals</li>
+                    <li>Assessment instrument digitization</li>
+                    <li>L1 support &amp; monitoring during pilot</li>
+                </ul>
+            </div>
+            <div class="glass-card reveal">
+                <div class="tag-pill" style="margin-bottom:0.8rem;">Phase 2</div>
+                <h4 style="font-weight:700;font-size:0.9rem;margin-bottom:0.5rem;color:#f0f6ff;">Scale — 1,500 Additional Users</h4>
+                <ul style="font-size:0.78rem;color:#b8ccdd;line-height:1.7;padding-left:1rem;margin:0;">
+                    <li>Multi-client configuration framework</li>
+                    <li>Advanced reporting &amp; analytics</li>
+                    <li>Integrations with KF existing tools</li>
+                    <li>L1 support continuity &amp; L1 training</li>
+                </ul>
+            </div>
+        </div>
+        <div class="divider-line reveal"></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.8rem;" class="reveal">
+            <div style="text-align:center;padding:0.7rem;background:rgba(0,173,187,0.08);border-radius:10px;border:1px solid rgba(0,173,187,0.15);">
+                <div style="font-size:1.4rem;font-weight:900;color:#00adbb;">3,000</div>
+                <div style="font-size:0.68rem;color:#7a9ab0;text-transform:uppercase;letter-spacing:0.08em;">Total Users (2 Years)</div>
+            </div>
+            <div style="text-align:center;padding:0.7rem;background:rgba(0,100,79,0.1);border-radius:10px;border:1px solid rgba(0,100,79,0.2);">
+                <div style="font-size:1.4rem;font-weight:900;color:#00c88a;">3</div>
+                <div style="font-size:0.68rem;color:#7a9ab0;text-transform:uppercase;letter-spacing:0.08em;">Phases</div>
+            </div>
+            <div style="text-align:center;padding:0.7rem;background:rgba(0,173,187,0.08);border-radius:10px;border:1px solid rgba(0,173,187,0.15);">
+                <div style="font-size:1.4rem;font-weight:900;color:#00adbb;">4 mo</div>
+                <div style="font-size:0.68rem;color:#7a9ab0;text-transform:uppercase;letter-spacing:0.08em;">L1 Support Y1</div>
+            </div>
+            <div style="text-align:center;padding:0.7rem;background:rgba(195,213,0,0.08);border-radius:10px;border:1px solid rgba(195,213,0,0.15);">
+                <div style="font-size:1.4rem;font-weight:900;color:#c3d500;">∞</div>
+                <div style="font-size:0.68rem;color:#7a9ab0;text-transform:uppercase;letter-spacing:0.08em;">Scalable</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 4: COMMERCIALS
+     ═══════════════════════════════════ -->
+<div class="slide slide-4" data-slide="4">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:400px;height:400px;top:-90px;right:-80px;background:#00634f;opacity:0.10;"></div>
+        <div class="blob" style="width:250px;height:250px;bottom:-60px;left:-40px;background:#c3d500;opacity:0.06;"></div>
+    </div>
+    <div class="content">
+        <div class="reveal">
+            <div class="section-label">Commercial Proposal</div>
+            <h2 class="font-display font-bold mb-4" style="font-size:clamp(1.6rem,3.5vw,2.4rem);color:#f0f6ff;">Investment Summary — <span style="background:linear-gradient(135deg,#00c88a,#c3d500);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Year 1 &amp; Year 2</span></h2>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;">
+            <!-- Y1 -->
+            <div class="glass-card reveal">
+                <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.8rem;">
+                    <span class="kf-pill">Year 1</span>
+                    <span style="font-size:0.75rem;color:#7a9ab0;">1,500 Assessments · Year 1</span>
+                </div>
+                <table class="price-table">
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>Details</th>
+                            <th>Amount (INR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Assessments</td>
+                            <td style="font-size:0.75rem;">1,500 × ₹1,000</td>
+                            <td class="amt">₹15,00,000</td>
+                        </tr>
+                        <tr>
+                            <td>Dev &amp; Setup Fee</td>
+                            <td style="font-size:0.75rem;">One-time</td>
+                            <td class="amt">₹5,00,000</td>
+                        </tr>
+                        <tr>
+                            <td>Initialization Fee</td>
+                            <td style="font-size:0.75rem;">Pilot + Ph1 + Ph2</td>
+                            <td class="amt">₹1,50,000</td>
+                        </tr>
+                        <tr>
+                            <td>L1 Support</td>
+                            <td style="font-size:0.75rem;">4 months</td>
+                            <td class="amt">₹2,60,000</td>
+                        </tr>
+                        <tr>
+                            <td>L1 Training</td>
+                            <td style="font-size:0.75rem;">One-time</td>
+                            <td class="amt">₹45,000</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td colspan="2"><strong>Total Y1 Estimate</strong></td>
+                            <td class="amt" style="font-size:1rem;color:#00adbb;">₹24,55,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="margin-top:0.6rem;font-size:0.7rem;color:#7a9ab0;">* Taxes additional as applicable</div>
+            </div>
+            <!-- Y2 -->
+            <div class="glass-card reveal">
+                <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.8rem;">
+                    <span class="tag-pill">Year 2</span>
+                    <span style="font-size:0.75rem;color:#7a9ab0;">1,500 Assessments · Year 2</span>
+                </div>
+                <table class="price-table">
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>Details</th>
+                            <th>Amount (INR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Assessments</td>
+                            <td style="font-size:0.75rem;">1,500 × ₹1,000</td>
+                            <td class="amt">₹15,00,000</td>
+                        </tr>
+                        <tr>
+                            <td>L1 Support</td>
+                            <td style="font-size:0.75rem;">4 months</td>
+                            <td class="amt">₹2,80,000</td>
+                        </tr>
+                        <tr>
+                            <td>Initialization</td>
+                            <td style="font-size:0.75rem;">Continuation</td>
+                            <td class="amt">₹50,000</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td colspan="2"><strong>Total Y2 Estimate</strong></td>
+                            <td class="amt" style="font-size:1rem;color:#00adbb;">₹18,30,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="margin-top:0.8rem;padding:0.6rem;background:rgba(0,173,187,0.08);border-radius:8px;border:1px solid rgba(0,173,187,0.15);">
+                    <div style="font-size:0.72rem;color:#00adbb;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">Additional Assessments</div>
+                    <div style="font-size:0.8rem;color:#b8ccdd;">₹1,000 per assessment beyond 1,500 (both years)</div>
+                </div>
+                <div style="margin-top:0.4rem;font-size:0.7rem;color:#7a9ab0;">* Taxes additional as applicable</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 5: PAYMENT TERMS
+     ═══════════════════════════════════ -->
+<div class="slide slide-5" data-slide="5">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:350px;height:350px;top:-70px;left:-50px;background:#00adbb;opacity:0.10;"></div>
+        <div class="blob" style="width:300px;height:300px;bottom:-70px;right:-60px;background:#00634f;opacity:0.09;"></div>
+    </div>
+    <canvas class="particle-canvas-ambient" style="position:absolute;inset:0;z-index:1;"></canvas>
+    <div class="content">
+        <div class="reveal">
+            <div class="section-label">Payment Terms &amp; Commercial Conditions</div>
+            <h2 class="font-display font-bold mb-5" style="font-size:clamp(1.7rem,3.8vw,2.6rem);color:#f0f6ff;">Clear &amp; Simple <span style="background:linear-gradient(135deg,#00c88a,#00adbb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Commercial Framework</span></h2>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1rem;">
+            <div class="glass-card reveal">
+                <div class="kf-pill" style="margin-bottom:0.8rem;">Year 1 — Payment Schedule</div>
+                <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.8rem;">
+                    <div style="flex:1;background:rgba(0,173,187,0.12);border-radius:8px;padding:0.8rem;text-align:center;border:1px solid rgba(0,173,187,0.2);">
+                        <div style="font-size:1.6rem;font-weight:900;color:#00adbb;" class="stat-glow">50%</div>
+                        <div style="font-size:0.7rem;color:#7a9ab0;margin-top:0.2rem;">Advance on signing</div>
+                    </div>
+                    <div style="color:#7a9ab0;font-size:1.2rem;">+</div>
+                    <div style="flex:1;background:rgba(0,100,79,0.12);border-radius:8px;padding:0.8rem;text-align:center;border:1px solid rgba(0,100,79,0.2);">
+                        <div style="font-size:1.6rem;font-weight:900;color:#00c88a;" class="stat-glow">50%</div>
+                        <div style="font-size:0.7rem;color:#7a9ab0;margin-top:0.2rem;">Before assessment start</div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card reveal">
+                <div class="tag-pill" style="margin-bottom:0.8rem;">Year 2 — Payment Schedule</div>
+                <div style="display:flex;align-items:center;justify-content:center;margin-bottom:0.5rem;">
+                    <div style="background:rgba(0,173,187,0.12);border-radius:8px;padding:0.8rem 2rem;text-align:center;border:1px solid rgba(0,173,187,0.2);">
+                        <div style="font-size:1.6rem;font-weight:900;color:#00adbb;" class="stat-glow">100%</div>
+                        <div style="font-size:0.7rem;color:#7a9ab0;margin-top:0.2rem;">Full advance at start of Y2</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="accent-border reveal" style="background:rgba(255,255,255,0.03);border-radius:0 10px 10px 0;padding:0.9rem 0.9rem 0.9rem 1.2rem;">
+                <div style="font-size:0.72rem;color:#00adbb;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">Additional Assessments</div>
+                <div style="font-size:0.82rem;color:#b8ccdd;">Any assessments beyond the contracted 1,500 per year are billed at <strong style="color:#f0f6ff;">₹1,000 per additional assessment</strong>, invoiced monthly.</div>
+            </div>
+            <div class="accent-border-green reveal" style="background:rgba(255,255,255,0.03);border-radius:0 10px 10px 0;padding:0.9rem 0.9rem 0.9rem 1.2rem;">
+                <div style="font-size:0.72rem;color:#00c88a;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem;">Change of Scope</div>
+                <div style="font-size:0.82rem;color:#b8ccdd;">Minor textual edits are included. Any scope change beyond this requires <strong style="color:#f0f6ff;">mutual written agreement</strong> with a defined commercial impact before implementation.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SLIDE 6: THANK YOU
+     ═══════════════════════════════════ -->
+<div class="slide slide-6" data-slide="6">
+    <div class="gradient-mesh">
+        <div class="blob" style="width:550px;height:550px;top:-130px;right:-100px;background:#00634f;opacity:0.16;"></div>
+        <div class="blob" style="width:350px;height:350px;bottom:-100px;left:-70px;background:#00adbb;opacity:0.13;"></div>
+        <div class="blob" style="width:200px;height:200px;top:40%;left:10%;background:#c3d500;opacity:0.09;"></div>
+    </div>
+    <canvas class="particle-canvas" style="position:absolute;inset:0;z-index:1;"></canvas>
+    <div class="content text-center">
+        <img src="https://www.dronahq.com/wp-content/uploads/2023/02/logoWhite.png" alt="DronaHQ" style="height:38px;object-fit:contain;margin-bottom:1.8rem;animation:float 3s ease-in-out infinite;" class="reveal mx-auto block">
+        <h1 class="font-display font-black tracking-tight mb-3 reveal" style="font-size:clamp(2.5rem,6vw,4.8rem);background:linear-gradient(135deg,#00c88a,#00adbb,#c3d500);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Thank You</h1>
+        <p class="reveal" style="font-size:clamp(0.85rem,1.4vw,1.1rem);color:#7a9ab0;letter-spacing:0.12em;text-transform:uppercase;font-weight:500;margin-bottom:2rem;">Building the Future of Assessment Together</p>
+        <div class="divider-line reveal" style="max-width:400px;margin:1.2rem auto;"></div>
+        <p class="reveal" style="font-size:0.78rem;color:#7a9ab0;text-transform:uppercase;letter-spacing:0.14em;margin-bottom:1rem;font-weight:600;">Trusted by World-Class Organizations</p>
+        <div class="reveal" style="display:flex;gap:0.6rem;justify-content:center;flex-wrap:wrap;">
+            <span style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:5px 16px;font-size:0.78rem;color:#b8ccdd;font-weight:500;">Mondelez</span>
+            <span style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:5px 16px;font-size:0.78rem;color:#b8ccdd;font-weight:500;">MTN</span>
+            <span style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:5px 16px;font-size:0.78rem;color:#b8ccdd;font-weight:500;">Deloitte</span>
+            <span style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:5px 16px;font-size:0.78rem;color:#b8ccdd;font-weight:500;">McKinsey</span>
+            <span style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:5px 16px;font-size:0.78rem;color:#b8ccdd;font-weight:500;">Wipro</span>
+        </div>
+        <div class="reveal" style="margin-top:1.8rem;font-size:0.8rem;color:#7a9ab0;">
+            📧 <a href="mailto:inquiries@dronahq.com" style="color:#00adbb;text-decoration:none;">inquiries@dronahq.com</a> &nbsp;·&nbsp; 🌐 <a href="https://dronahq.com" style="color:#00adbb;text-decoration:none;">dronahq.com</a>
+        </div>
+    </div>
+</div>
+
+</div><!-- /.deck -->
+
+<!-- NAVIGATION -->
+<div class="nav-controls">
+    <button class="nav-btn" onclick="changeSlide(-1)">&#8249;</button>
+    <div class="slide-dots" id="dots"></div>
+    <button class="nav-btn" onclick="changeSlide(1)">&#8250;</button>
+    <span class="slide-counter" id="counter">1 / 6</span>
+</div>
+
+<script>
+    let current = 1;
+    const total = document.querySelectorAll('.slide').length;
+    const dotsContainer = document.getElementById('dots');
+    const counter = document.getElementById('counter');
+    for (let i = 1; i <= total; i++) { const dot = document.createElement('div'); dot.className = 'dot' + (i===1?' active':''); dot.onclick = ()=>goToSlide(i); dotsContainer.appendChild(dot); }
+    function goToSlide(n) {
+        const prev = document.querySelector('.slide.active');
+        const next = document.querySelector(`.slide[data-slide="${n}"]`);
+        if (prev) prev.classList.remove('active');
+        if (next) { next.classList.add('active'); animateSlide(next); }
+        current = n; updateNav();
+    }
+    function changeSlide(dir) { let n = current + dir; if(n<1) n=total; if(n>total) n=1; goToSlide(n); }
+    function updateNav() { document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i+1===current)); counter.textContent = current+' / '+total; }
+    document.addEventListener('keydown', e => { if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();changeSlide(1);} if(e.key==='ArrowLeft'){e.preventDefault();changeSlide(-1);} });
+    let touchStartX = 0;
+    document.addEventListener('touchstart', e=>{ touchStartX = e.touches[0].clientX; });
+    document.addEventListener('touchend', e=>{ const diff = touchStartX - e.changedTouches[0].clientX; if(Math.abs(diff)>50) changeSlide(diff>0?1:-1); });
+
+    function animateSlide(slide) {
+        slide.querySelectorAll('.reveal').forEach((el,i) => {
+            el.style.transition = 'none';
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.offsetHeight;
+            const delay = i * 0.08;
+            el.style.transition = `opacity 0.35s ease ${delay}s, transform 0.35s ease ${delay}s`;
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+        });
+    }
+
+    document.addEventListener('mousemove', e => {
+        const s = document.querySelector('.mouse-spotlight');
+        if(s) s.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(0,173,187,0.06), transparent 40%)`;
+    });
+
+    window.initParticles = function(canvas, options) {
+        if(!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+        const interactive = options.interactive !== false;
+        const count = options.count || (interactive?55:18);
+        let mx=-1000, my=-1000;
+        const particles = Array.from({length:count}, ()=>({
+            x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+            vx:(Math.random()-0.5)*0.3, vy:(Math.random()-0.5)*0.3,
+            size:Math.random()*2.5+0.8, alpha:Math.random()*0.35+0.1
+        }));
+        if(interactive){ canvas.addEventListener('mousemove',e=>{const r=canvas.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;}); canvas.addEventListener('mouseleave',()=>{mx=-1000;my=-1000;}); }
+        (function animate(){
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            particles.forEach(p=>{
+                if(interactive){const dx=p.x-mx,dy=p.y-my,dist=Math.sqrt(dx*dx+dy*dy);if(dist<120){const f=(120-dist)/120*2;p.vx+=(dx/dist)*f*0.1;p.vy+=(dy/dist)*f*0.1;}}
+                p.vx*=0.98;p.vy*=0.98;p.x+=p.vx;p.y+=p.vy;
+                if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;
+                if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;
+                ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+                ctx.fillStyle=`rgba(0,173,187,${p.alpha})`;ctx.fill();
+            });
+            requestAnimationFrame(animate);
+        })();
+    };
+    document.querySelectorAll('.particle-canvas').forEach(c=>window.initParticles(c,{interactive:true,count:55}));
+    document.querySelectorAll('.particle-canvas-ambient').forEach(c=>window.initParticles(c,{interactive:false,count:18}));
+
+    animateSlide(document.querySelector('.slide.active'));
+</script>
+</body>
+</html>
